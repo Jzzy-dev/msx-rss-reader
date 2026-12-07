@@ -27,7 +27,11 @@ NE_URL    equ 6
 NE_TLS    equ 7                 ; https only, and no TLS here
 NE_CLOSED equ 8                 ; closed before the reply
 
+        IFDEF NET_RX_1K
+RX_SIZE equ 1024                ; (SPEED.COM)
+        ELSE
 RX_SIZE equ 256
+        ENDIF
 HOST_MAX equ 63
 PATH_MAX equ 255
 
@@ -1083,7 +1087,9 @@ h_hline:
         ld a,c
         ld (h_clen+2),a
         ret
-.n2:    push hl
+.n2:
+        IFNDEF NET_NO_DATE              ; (SPEED.COM: no clock, no date parser)
+        push hl
         ld hl,h_line
         ld de,txt_date
         call str_eq
@@ -1092,6 +1098,9 @@ h_hline:
         call parse_date
         ret c
         jp clk_set
+        ELSE
+        ret
+        ENDIF
 
 ; str_eq: Z when the strings at HL and DE are the same
 str_eq: ld a,(de)

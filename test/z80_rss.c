@@ -8,7 +8,7 @@
 // usage: z80_rss RSS.COM|RSS.ROM fixtures/ inidir/ "keys" seconds out.vram
 //   env: RSS_MSX1=1 (an MSX1: TMS9918, 16 KB VRAM), RSS_NOTLS=1 (no TLS),
 //        RSS_UNAPI=rom|page3|map (where the implementation is), RSS_RATE (bytes/ms),
-//        RSS_NODISK=1, RSS_SHOT="t1,t2,..." (screen dumps at those seconds)
+//        RSS_ARGS (a COM's command line), RSS_IP (GET_IPINFO's local address), RSS_NODISK=1, RSS_SHOT="t1,t2,..." (screen dumps at those seconds)
 //   keys: one per half second from 4 s: '{' up '}' down '<' left '>' right
 //   '^' Enter '_' BS '~' ESC '.' nothing; others as they are
 // fixtures/index.txt: "URL file [status [Location]]" lines
@@ -270,6 +270,14 @@ static void unapi_call(void)
             cpu.a = 0; cpu.b = (uint8_t)(av >> 8); cpu.c = (uint8_t)av; cpu.h = cpu.l = 0;
             cpu.cyc += (unsigned long)av * 30;
             conn_tick(c);
+            return;
+        }
+        case 2:                     // GET_IPINFO (RSS_IP, else 10.0.0.99)
+        {
+            unsigned a[4] = { 10, 0, 0, 99 };
+            if (getenv("RSS_IP")) sscanf(getenv("RSS_IP"), "%u.%u.%u.%u", &a[0], &a[1], &a[2], &a[3]);
+            cpu.l = (uint8_t)a[0]; cpu.h = (uint8_t)a[1]; cpu.e = (uint8_t)a[2]; cpu.d = (uint8_t)a[3];
+            cpu.a = 0;
             return;
         }
         case 29: cpu.a = 0; return;  // WAIT
@@ -571,6 +579,10 @@ int main(int argc, char **argv)
     else
     {
         fread(&mem[0x100], 1, 0xC000, f);
+        {   // RSS_ARGS: the command line (as MSX-DOS gives it: a space first)
+            const char *a = getenv("RSS_ARGS");
+            if (a) { mem[0x80] = (uint8_t)(strlen(a) + 1); mem[0x81] = ' '; memcpy(&mem[0x82], a, strlen(a)); mem[0x82 + strlen(a)] = 13; }
+        }
         mem[6] = 0x00; mem[7] = 0xD8;                    // the TPA's top
         cpu.pc = 0x100;
         cpu.sp = 0xD800;

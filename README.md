@@ -38,6 +38,7 @@ Any TCP/IP UNAPI implementation works. The reader finds it through EXTBIO, where
 |---|---|
 | ESP8266 Wi-Fi with the UNAPI firmware (MSX-SM, SM-X and others, TCP/IP UNAPI 1.1 with TLS) | yes |
 | openMSX 21 with [openMSXnet-tls](https://github.com/Jzzy-dev/openMSXnet-tls) (`UNAPINET.COM` under Nextor) | yes |
+| PicoVerse 2350 over its USB cable ([msx-usb-network-and-speedtest](https://github.com/Jzzy-dev/msx-usb-network-and-speedtest): no PC program, about twice the ESP-01's speed) | yes |
 | openMSXnet (without TLS), GR8NET, Obsonet, DenYoNet, other implementations without TLS | http only, or https through the proxy (below) |
 
 How https is handled:
@@ -47,6 +48,8 @@ How https is handled:
   - Without a proxy, the reader tries the same URL over http. Many feeds still answer there; the BBC and DW feeds do. A site that sends you back to https gets the message "it needs https, the network has no TLS".
 
 Stock openMSX has no network emulation. Use openMSXnet(-tls) for that.
+
+To see what a network gives MSX programs, SPEED.COM from [msx-usb-network-and-speedtest](https://github.com/Jzzy-dev/msx-usb-network-and-speedtest) uses this reader's network code (`src/net.asm`: `NET_RX_1K` for 1 KB receives, `NET_NO_DATE` to leave out the Date header).
 
 ## The MSX Pico+
 
